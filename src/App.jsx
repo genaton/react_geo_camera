@@ -36,6 +36,7 @@ const Container = styled.section`
 
 function App() {
   const [sucesso, setSucesso] = useState(false);
+  const [fotoCliente, setFotoCliente] = useState(null);
 
   const { coords, isGeolocationAvailable, isGeolocationEnabled } =
     useGeolocated({
@@ -45,15 +46,26 @@ function App() {
       userDecisionTimeout: 5000,
     });
 
+    const aoObterImage = (imagem) => {
+      setFotoCliente(imagem);
+      
+    }
+
     const submeterFormulario = (evento) => {
       evento.preventDefault()
       
-
-      if (isGeolocationAvailable && isGeolocationEnabled) {
-        console.log('coord', coords)
+      const dadosCliente = {
+        fotoCliente,
       }
 
+      if (isGeolocationAvailable && isGeolocationEnabled) {
+        dadosCliente.gelocalizacao = coords
+      }
+      console.log('dados', dadosCliente)
+      setSucesso(true);
+
     }
+
 
   return (
     <>
@@ -63,10 +75,10 @@ function App() {
       <Container>
         <Stepper />
         <h2>Reconhecimento facial</h2>
-        <Captura />
+        <Captura aoObterImagem={aoObterImage}/>
         {sucesso && <MensagemSucesso />}
         <form onSubmit={submeterFormulario}>
-          <Botao $fluido>Quero abrir minha conta!</Botao>
+          <Botao $fluido disabled={!fotoCliente}>Quero abrir minha conta!</Botao>
         </form>
       </Container>
       <Rodape />
