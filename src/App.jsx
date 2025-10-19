@@ -1,12 +1,14 @@
-import styled from "styled-components"
-import EstilosGlobais from "./EstilosGlobais/EstilosGlobais"
-import Stepper from "./componentes/Stepper/Stepper"
-import TituloPrincipal from "./componentes/TituloPrincipal/TituloPrincipal"
-import BarraNavegacao from "./componentes/BarraNavegacao/BarraNavegacao"
-import MensagemSucesso from "./componentes/MensagemSucesso/MensagemSucesso"
-import Botao from "./componentes/Botao/Botao"
-import Rodape from "./componentes/Rodape/Rodape"
-import Captura from "./componentes/Captura/Captura"
+import styled from "styled-components";
+import EstilosGlobais from "./EstilosGlobais/EstilosGlobais";
+import Stepper from "./componentes/Stepper/Stepper";
+import TituloPrincipal from "./componentes/TituloPrincipal/TituloPrincipal";
+import BarraNavegacao from "./componentes/BarraNavegacao/BarraNavegacao";
+import MensagemSucesso from "./componentes/MensagemSucesso/MensagemSucesso";
+import Botao from "./componentes/Botao/Botao";
+import Rodape from "./componentes/Rodape/Rodape";
+import Captura from "./componentes/Captura/Captura";
+import { useState } from "react";
+import { useGeolocated } from "react-geolocated";
 
 const Container = styled.section`
   width: 390px;
@@ -30,9 +32,28 @@ const Container = styled.section`
     max-width: 300px;
     margin: 0 auto;
   }
-`
+`;
 
 function App() {
+  const [sucesso, setSucesso] = useState(false);
+
+  const { coords, isGeolocationAvailable, isGeolocationEnabled } =
+    useGeolocated({
+      positionOptions: {
+        enableHighAccuracy: false,
+      },
+      userDecisionTimeout: 5000,
+    });
+
+    const submeterFormulario = (evento) => {
+      evento.preventDefault()
+      
+
+      if (isGeolocationAvailable && isGeolocationEnabled) {
+        console.log('coord', coords)
+      }
+
+    }
 
   return (
     <>
@@ -41,19 +62,16 @@ function App() {
       <TituloPrincipal />
       <Container>
         <Stepper />
-        <h2>
-          Reconhecimento facial
-        </h2>
+        <h2>Reconhecimento facial</h2>
         <Captura />
-        <MensagemSucesso />
-
-        <Botao $fluido>
-            Quero abrir minha conta!
-        </Botao>
+        {sucesso && <MensagemSucesso />}
+        <form onSubmit={submeterFormulario}>
+          <Botao $fluido>Quero abrir minha conta!</Botao>
+        </form>
       </Container>
       <Rodape />
     </>
-  )
+  );
 }
 
-export default App
+export default App;
